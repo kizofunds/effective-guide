@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GCE Success Hub — Design Preview (Stage 3)</title>
+<style>
+  :root{
+    --brand-900:#0B2A4A; --brand-700:#124E86; --brand-600:#1565B0;
+    --brand-100:#E3EDF8; --brand-50:#F3F7FC;
+    --accent-600:#C77A0A; --accent-100:#FBEFD9;
+    --success-600:#16794C; --success-100:#E6F4EC;
+    --danger-600:#B42318; --danger-100:#FDECEA;
+    --warn-600:#A15C07; --warn-100:#FDF3E3;
+    --ink-900:#101828; --ink-600:#475467; --ink-300:#98A2B3;
+    --line:#E4E7EC; --surface:#fff;
+    --r-sm:8px; --r-md:12px; --r-lg:16px;
+    --sh-sm:0 1px 2px rgba(16,24,40,.06);
+    --sh-md:0 4px 12px rgba(16,24,40,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink-900); background:var(--brand-50); font-size:16px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{margin:0; line-height:1.25; letter-spacing:-0.01em}
+  p{margin:0}
+  a{color:var(--brand-600); text-decoration:none}
+  .wrap{max-width:1200px; margin:0 auto; padding:0 24px}
+
+  /* ---------- prototype chrome ---------- */
+  .proto-bar{
+    background:var(--brand-900); color:#fff; padding:10px 0; font-size:13px;
+  }
+  .proto-bar .wrap{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .proto-bar strong{font-weight:600}
+  .proto-bar span{color:#B9CFE6}
+  .screens{display:flex; gap:6px; margin-left:auto; flex-wrap:wrap}
+  .screens button{
+    font:inherit; font-size:13px; color:#D7E5F2; background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:6px 12px; cursor:pointer;
+  }
+  .screens button:hover{background:rgba(255,255,255,.16)}
+  .screens button[aria-pressed="true"]{background:#fff; color:var(--brand-900); border-color:#fff; font-weight:600}
+
+  /* ---------- app header ---------- */
+  header.app{background:var(--surface); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20}
+  header.app .wrap{display:flex; align-items:center; gap:28px; height:68px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; color:var(--brand-900); font-size:17px}
+  .brand .mark{
+    width:34px; height:34px; border-radius:10px; background:var(--brand-700); color:#fff;
+    display:grid; place-items:center; font-size:15px; font-weight:700;
+  }
+  nav.main{display:flex; gap:4px; margin-left:8px; flex-wrap:wrap}
+  nav.main a{
+    display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border-radius:var(--r-sm);
+    color:var(--ink-600); font-size:15px; font-weight:500;
+  }
+  nav.main a:hover{background:var(--brand-50); color:var(--brand-700)}
+  nav.main a[aria-current="page"]{background:var(--brand-100); color:var(--brand-700); font-weight:600}
+  .header-actions{margin-left:auto; display:flex; align-items:center; gap:10px}
+  .icon{width:18px; height:18px; flex:none; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:44px; padding:0 18px; border-radius:var(--r-sm); border:1px solid transparent;
+    font:inherit; font-size:15px; font-weight:600; cursor:pointer; white-space:nowrap;
+  }
+  .btn-primary{background:var(--brand-700); color:#fff}
+  .btn-primary:hover{background:var(--brand-900)}
+  .btn-secondary{background:#fff; color:var(--brand-700); border-color:#B9CFE6}
+  .btn-secondary:hover{background:var(--brand-50)}
+  .btn-accent{background:var(--accent-600); color:#fff}
+  .btn-ghost{background:transparent; color:var(--brand-700)}
+  .btn-sm{min-height:36px; padding:0 12px; font-size:14px}
+  :focus-visible{outline:3px solid var(--brand-600); outline-offset:2px}
+
+  /* ---------- layout bits ---------- */
+  section.screen{display:none; padding:32px 0 64px}
+  section.screen.active{display:block}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); box-shadow:var(--sh-sm)}
+  .pad{padding:24px}
+  .grid{display:grid; gap:16px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .row{display:flex; align-items:center; gap:12px}
+  .between{display:flex; align-items:center; justify-content:space-between; gap:16px}
+  .stack{display:flex; flex-direction:column; gap:12px}
+  .eyebrow{font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--brand-600)}
+  .muted{color:var(--ink-600); font-size:14px}
+  .small{font-size:13px; color:var(--ink-600)}
+  h1{font-size:32px} h2{font-size:24px} h3{font-size:19px}
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px;
+    font-size:13px; font-weight:600; border:1px solid transparent;
+  }
+  .pill-ok{background:var(--success-100); color:var(--success-600)}
+  .pill-warn{background:var(--warn-100); color:var(--warn-600)}
+  .pill-info{background:var(--brand-100); color:var(--brand-700)}
+  .pill-accent{background:var(--accent-100); color:var(--accent-600)}
+  .pill-lock{background:#F2F4F7; color:var(--ink-600)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:linear-gradient(180deg,#fff 0%, var(--brand-50) 100%);
+    border:1px solid var(--line); border-radius:var(--r-lg); padding:40px; display:grid;
+    grid-template-columns:1.15fr .85fr; gap:40px; align-items:center;
+  }
+  .hero h1{font-size:40px; line-height:1.15; margin:12px 0 16px}
+  .hero p.lead{font-size:18px; color:var(--ink-600); max-width:52ch}
+  .hero-actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:24px}
+  .trust{display:flex; gap:18px; margin-top:24px; flex-wrap:wrap; font-size:14px; color:var(--ink-600)}
+  .trust span{display:inline-flex; align-items:center; gap:7px}
+
+  .level-card{padding:20px; display:flex; flex-direction:column; gap:10px}
+  .level-card .price{font-size:26px; font-weight:700; color:var(--brand-900)}
+  .level-card .price small{font-size:14px; font-weight:500; color:var(--ink-600)}
+
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+  .step{padding:20px; border-left:3px solid var(--brand-100)}
+  .step b{display:block; margin-bottom:6px; font-size:15px}
+  .step span.n{display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%;
+    background:var(--brand-100); color:var(--brand-700); font-size:13px; font-weight:700; margin-bottom:10px}
+
+  /* ---------- subjects ---------- */
+  .tabs{display:flex; gap:8px; border-bottom:1px solid var(--line); padding-bottom:0; flex-wrap:wrap}
+  .tabs button{
+    font:inherit; font-size:15px; font-weight:600; color:var(--ink-600); background:none; border:0;
+    padding:12px 4px; margin-right:20px; border-bottom:3px solid transparent; cursor:pointer;
+  }
+  .tabs button[aria-selected="true"]{color:var(--brand-700); border-bottom-color:var(--brand-700)}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin:20px 0}
+  .chip{font-size:14px; font-weight:500; padding:8px 14px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; color:var(--ink-600); cursor:pointer; font-family:inherit}
+  .chip[aria-pressed="true"]{background:var(--brand-700); border-color:var(--brand-700); color:#fff; font-weight:600}
+  .subject-card{padding:20px; display:flex; flex-direction:column; gap:12px; text-align:left}
+  .subject-card h3{font-size:18px}
+  .ring{
+    width:52px; height:52px; border-radius:50%; flex:none; display:grid; place-items:center;
+    background:conic-gradient(var(--brand-700) calc(var(--p)*1%), var(--brand-100) 0);
+  }
+  .ring i{width:40px; height:40px; border-radius:50%; background:#fff; display:grid; place-items:center;
+    font-style:normal; font-size:12px; font-weight:700; color:var(--brand-700)}
+
+  /* ---------- lesson ---------- */
+  .study{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:24px; align-items:start}
+  .prose p{font-size:17px; line-height:1.7; margin-bottom:14px; color:#1D2939}
+  .prose h3{margin:24px 0 10px}
+  .prose ul{margin:0 0 14px 20px; padding:0}
+  .prose li{margin-bottom:8px; font-size:17px; line-height:1.6}
+  .outline{position:sticky; top:92px}
+  .outline ol{list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:2px}
+  .outline li a{display:flex; gap:10px; align-items:flex-start; padding:9px 10px; border-radius:var(--r-sm);
+    font-size:14px; color:var(--ink-600)}
+  .outline li a:hover{background:var(--brand-50)}
+  .outline li a.current{background:var(--brand-100); color:var(--brand-700); font-weight:600}
+  .q-card{padding:24px; border:1px solid var(--line); border-radius:var(--r-md); background:#fff}
+  .opt{
+    display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left; padding:14px 16px;
+    border:1px solid var(--line); border-radius:var(--r-sm); background:#fff; font:inherit; font-size:15px;
+    cursor:pointer; margin-bottom:10px; color:var(--ink-900);
+  }
+  .opt:hover{border-color:#B9CFE6; background:var(--brand-50)}
+  .opt .k{width:24px; height:24px; border-radius:50%; border:1px solid var(--ink-300); display:grid;
+    place-items:center; font-size:13px; font-weight:700; color:var(--ink-600); flex:none}
+  .opt.correct{border-color:var(--success-600); background:var(--success-100)}
+  .opt.correct .k{background:var(--success-600); border-color:var(--success-600); color:#fff}
+  .opt.wrong{border-color:var(--danger-600); background:var(--danger-100)}
+  .opt.wrong .k{background:var(--danger-600); border-color:var(--danger-600); color:#fff}
+  .feedback{margin-top:14px; padding:16px; border-radius:var(--r-sm); background:var(--brand-50); border:1px solid #CFE0F1}
+
+  /* ---------- dashboard ---------- */
+  .stat{padding:20px}
+  .stat .label{font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-600)}
+  .stat .value{font-size:30px; font-weight:700; margin-top:6px; color:var(--brand-900)}
+  .stat .delta{font-size:13px; color:var(--success-600); font-weight:600}
+  .bars{display:flex; align-items:flex-end; gap:10px; height:150px; margin-top:20px}
+  .bars div{flex:1; background:var(--brand-100); border-radius:6px 6px 0 0; position:relative}
+  .bars div b{position:absolute; bottom:-24px; left:0; right:0; text-align:center; font-size:12px;
+    font-weight:500; color:var(--ink-600)}
+  .bars div span{display:block; width:100%; background:var(--brand-700); border-radius:6px 6px 0 0; position:absolute; bottom:0}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th{text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-600);
+    font-weight:600; padding:10px 12px; border-bottom:1px solid var(--line)}
+  td{padding:12px; border-bottom:1px solid var(--line); color:var(--ink-900)}
+  tr:last-child td{border-bottom:0}
+  .dash{display:grid; grid-template-columns:224px minmax(0,1fr); gap:24px; align-items:start}
+  .side{background:#fff; border:1px solid var(--line); border-radius:var(--r-md); padding:12px}
+  .side a{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--r-sm);
+    font-size:14px; font-weight:500; color:var(--ink-600)}
+  .side a[aria-current="page"]{background:var(--brand-100); color:var(--brand-700); font-weight:600}
+  .side a:hover{background:var(--brand-50)}
+  .week{display:flex; gap:6px; margin-top:12px}
+  .week span{flex:1; text-align:center; font-size:11px; color:var(--ink-600)}
+  .week span i{display:block; height:30px; border-radius:6px; background:var(--brand-100); margin-bottom:4px}
+  .week span.done i{background:var(--accent-600)}
+
+  footer.app{border-top:1px solid var(--line); background:#fff; padding:28px 0; margin-top:40px}
+  footer.app .wrap{display:flex; gap:24px; flex-wrap:wrap; justify-content:space-between; font-size:14px; color:var(--ink-600)}
+  .note{background:var(--accent-100); border:1px solid #EBD3A6; color:#6B4406; padding:12px 16px;
+    border-radius:var(--r-sm); font-size:14px}
+
+  @media (max-width: 980px){
+    .hero{grid-template-columns:1fr; padding:28px}
+    .hero h1{font-size:32px}
+    .study{grid-template-columns:1fr}
+    .outline{position:static}
+    .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .dash{grid-template-columns:1fr}
+    nav.main{display:none}
+  }
+  @media (max-width: 640px){
+    .wrap{padding:0 16px}
+    .g2,.g3,.g4,.steps{grid-template-columns:1fr}
+    .hero h1{font-size:28px}
+    h1{font-size:26px}
+    header.app .wrap{height:60px}
+    .header-actions .btn-secondary{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div class="wrap">
+    <strong>GCE Success Hub</strong>
+    <span>Stage 3 design preview — static mockup, not the application</span>
+    <div class="screens" role="group" aria-label="Prototype screens">
+      <button data-screen="home" aria-pressed="true">Home</button>
+      <button data-screen="subjects" aria-pressed="false">Subjects</button>
+      <button data-screen="lesson" aria-pressed="false">Lesson &amp; practice</button>
+      <button data-screen="student" aria-pressed="false">Student account</button>
+      <button data-screen="admin" aria-pressed="false">Admin dashboard</button>
+    </div>
+  </div>
+</div>
+
+<header class="app">
+  <div class="wrap">
+    <div class="brand"><span class="mark">GS</span> GCE Success Hub</div>
+    <nav class="main" aria-label="Main">
+      <a href="#" aria-current="page"><svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>Home</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 5h6a3 3 0 0 1 3 3v13"/><path d="M21 5h-6a3 3 0 0 0-3 3v13"/></svg>Subjects</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6v20h12V6z"/><path d="M8 12h8M8 16h5"/></svg>Past Papers</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Revision</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M4 4h7v16H4z"/><path d="M13 4h7v16h-7z"/></svg>Resources</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11v2l4 1 9 5V5L7 10z"/><path d="M7 14v5h3v-4"/></svg>Exam Info</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</a>
+      <a href="#"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>Help</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-secondary btn-sm" href="#">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="#">Create free account</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= HOME ================= -->
+  <section class="screen active" id="home">
+    <div class="wrap">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Cameroon GCE · O/L and A/L</p>
+          <h1>Study with a plan, not a pile of papers.</h1>
+          <p class="lead">Pick your level and subject, work through ordered topics, practise, and get
+            scored feedback that tells you exactly what to revise next.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#">Start with your level</a>
+            <a class="btn btn-secondary" href="#">See how learning works</a>
+          </div>
+          <div class="trust">
+            <span><svg class="icon" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Topic-by-topic progress</span>
+            <span><svg class="icon" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Server-scored assessments</span>
+            <span><svg class="icon" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Works on any phone</span>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card level-card">
+            <div class="between">
+              <h3>Ordinary Level</h3><span class="pill pill-info">O/L</span>
+            </div>
+            <p class="muted">Commercial · Technical · Arts · Science</p>
+            <div class="price">3,000 XAF <small>· one level package</small></div>
+            <a class="btn btn-primary btn-sm" href="#">Choose O/L</a>
+          </div>
+          <div class="card level-card">
+            <div class="between">
+              <h3>Advanced Level</h3><span class="pill pill-info">A/L</span>
+            </div>
+            <p class="muted">Commercial · Technical · Arts · Science</p>
+            <div class="price">5,000 XAF <small>· one level package</small></div>
+            <a class="btn btn-primary btn-sm" href="#">Choose A/L</a>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="margin:40px 0 16px">How learning works here</h2>
+      <div class="steps">
+        <div class="card step"><span class="n">1</span><b>Choose your level</b><p class="small">O/L or A/L — everything else follows from it.</p></div>
+        <div class="card step"><span class="n">2</span><b>Study the topic</b><p class="small">Short lessons, in order, with a clear finish line.</p></div>
+        <div class="card step"><span class="n">3</span><b>Take the assessment</b><p class="small">Timed, scored on the server, explained answer by answer.</p></div>
+        <div class="card step"><span class="n">4</span><b>See what is next</b><p class="small">Your weakest topic becomes your next action.</p></div>
+      </div>
+
+      <div class="between" style="margin:40px 0 16px">
+        <h2>Subjects by category</h2>
+        <a href="#" style="font-size:15px; font-weight:600">Browse all subjects →</a>
+      </div>
+      <div class="grid g4">
+        <div class="card pad"><h3>Commercial</h3><p class="small" style="margin-top:6px">Accounting, Business, Economics…</p></div>
+        <div class="card pad"><h3>Technical</h3><p class="small" style="margin-top:6px">Technical Drawing, Food Science…</p></div>
+        <div class="card pad"><h3>Arts</h3><p class="small" style="margin-top:6px">Literature, History, Logic…</p></div>
+        <div class="card pad"><h3>Science</h3><p class="small" style="margin-top:6px">Biology, Chemistry, Physics…</p></div>
+      </div>
+
+      <div class="grid g3" style="margin-top:40px">
+        <div class="card pad">
+          <div class="row" style="color:var(--accent-600)"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/></svg><h3>Daily streak</h3></div>
+          <p class="small" style="margin-top:8px">A day counts when you submit an assessment — not when you open the app.</p>
+        </div>
+        <div class="card pad">
+          <div class="row" style="color:var(--brand-700)"><svg class="icon" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><path d="m14 14 6 6M17 11l3-3"/></svg><h3>Learning keys</h3></div>
+          <p class="small" style="margin-top:8px">Three keys a day unlock hints on questions you are stuck on.</p>
+        </div>
+        <div class="card pad">
+          <div class="row" style="color:var(--accent-600)"><svg class="icon" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3M10 17h4M12 13v4M9 21h6"/></svg><h3>Weekly ranking</h3></div>
+          <p class="small" style="margin-top:8px">Ranked by assessments passed that week. Display names only.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SUBJECTS ================= -->
+  <section class="screen" id="subjects">
+    <div class="wrap">
+      <h1>Subjects</h1>
+      <p class="muted" style="margin-top:6px">Choose a level, then a category. Free topics are marked; the rest unlock with your level package.</p>
+
+      <div class="tabs" role="tablist" style="margin-top:24px">
+        <button role="tab" aria-selected="true">Ordinary Level</button>
+        <button role="tab" aria-selected="false">Advanced Level</button>
+      </div>
+
+      <div class="chips" role="group" aria-label="Category">
+        <button class="chip" aria-pressed="true">All</button>
+        <button class="chip" aria-pressed="false">Commercial</button>
+        <button class="chip" aria-pressed="false">Technical</button>
+        <button class="chip" aria-pressed="false">Arts</button>
+        <button class="chip" aria-pressed="false">Science</button>
+      </div>
+
+      <div class="grid g3">
+        <div class="card subject-card">
+          <div class="between">
+            <div class="ring" style="--p:62"><i>62%</i></div>
+            <span class="pill pill-info">Science · Arts</span>
+          </div>
+          <h3>English Language</h3>
+          <p class="small">12 topics · 4 completed · next: Comprehension strategies</p>
+          <a class="btn btn-secondary btn-sm" href="#">Continue topic 5</a>
+        </div>
+        <div class="card subject-card">
+          <div class="between">
+            <div class="ring" style="--p:25"><i>25%</i></div>
+            <span class="pill pill-info">Science · Technical</span>
+          </div>
+          <h3>Food Science</h3>
+          <p class="small">9 topics · 2 completed · next: Food preservation</p>
+          <a class="btn btn-secondary btn-sm" href="#">Continue topic 3</a>
+        </div>
+        <div class="card subject-card">
+          <div class="between">
+            <div class="ring" style="--p:0"><i>0%</i></div>
+            <span class="pill pill-info">Arts · Commercial</span>
+          </div>
+          <h3>Logic</h3>
+          <p class="small">7 topics · 1 free topic available</p>
+          <a class="btn btn-secondary btn-sm" href="#">Start free topic</a>
+        </div>
+        <div class="card subject-card">
+          <div class="between">
+            <span class="pill pill-accent">Free topic</span>
+            <span class="pill pill-lock"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Locked</span>
+          </div>
+          <h3>Biology</h3>
+          <p class="small">10 topics · package needed for 9 of them</p>
+          <a class="btn btn-primary btn-sm" href="#">Unlock O/L · 3,000 XAF</a>
+        </div>
+        <div class="card subject-card">
+          <div class="between">
+            <span class="pill pill-warn">In progress</span>
+            <span class="pill pill-info">Commercial</span>
+          </div>
+          <h3>Financial Accounting</h3>
+          <p class="small">11 topics · 6 completed · 1 assessment to retry</p>
+          <a class="btn btn-secondary btn-sm" href="#">Review results</a>
+        </div>
+        <div class="card subject-card">
+          <div class="between">
+            <span class="pill pill-ok">Completed</span>
+            <span class="pill pill-info">Technical</span>
+          </div>
+          <h3>Technical Drawing</h3>
+          <p class="small">8 topics · all passed · average 74%</p>
+          <a class="btn btn-secondary btn-sm" href="#">See performance</a>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:24px">
+        Demonstration subjects only. No official GCE syllabus, past paper or answer is shown until its
+        rights are confirmed.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LESSON ================= -->
+  <section class="screen" id="lesson">
+    <div class="wrap">
+      <p class="small">Subjects / English Language / Topic 5</p>
+      <div class="between" style="margin-top:8px">
+        <h1>Comprehension strategies</h1>
+        <div class="row">
+          <span class="pill pill-warn"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6"/></svg>In progress</span>
+          <span class="pill pill-info"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="8" cy="8" r="4"/><path d="m14 14 6 6"/></svg>1 of 2 lessons read</span>
+        </div>
+      </div>
+
+      <div class="study" style="margin-top:24px">
+        <div class="stack">
+          <article class="card pad prose">
+            <h3 style="margin-top:0">1. Read the questions first</h3>
+            <p>Skim the questions before you read the passage. You are not trying to memorise them — you are
+              giving your brain a target, so relevant sentences stand out on the first reading.</p>
+            <h3>2. Mark the keywords</h3>
+            <p>Underline the words that decide the answer: <em>why</em>, <em>how many</em>, <em>in the writer's
+              opinion</em>. A question asking for a reason is never answered by a fact.</p>
+            <ul>
+              <li>Question words tell you the shape of the answer.</li>
+              <li>Names, numbers and dates are easy to locate — and rarely the whole answer.</li>
+              <li>If two options look right, one of them answers a different question.</li>
+            </ul>
+            <h3>3. Answer in your own words</h3>
+            <p>Copying a full sentence from the passage usually costs marks. Quote only the key phrase, then
+              write the idea in your own words.</p>
+            <div class="row" style="margin-top:24px">
+              <a class="btn btn-primary" href="#">Mark lesson as read</a>
+              <a class="btn btn-ghost" href="#">Next lesson →</a>
+            </div>
+          </article>
+
+          <div class="q-card">
+            <div class="between">
+              <p class="eyebrow">Practice · question 1 of 3</p>
+              <span class="pill pill-accent"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="8" cy="8" r="4"/><path d="m14 14 6 6"/></svg>Hint costs 1 key</span>
+            </div>
+            <p style="font-size:17px; margin:12px 0 18px">A question asks <em>why</em> the writer mentions the
+              harvest. Which option matches the shape of the answer?</p>
+            <button class="opt correct"><span class="k">A</span><span>A reason stated in the passage</span></button>
+            <button class="opt"><span class="k">B</span><span>A date taken from the first paragraph</span></button>
+            <button class="opt"><span class="k">C</span><span>A quotation of the full sentence</span></button>
+            <div class="feedback">
+              <div class="row" style="color:var(--success-600); font-weight:600">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Correct
+              </div>
+              <p class="small" style="margin-top:6px">"Why" asks for a cause or reason. Option B gives a fact and
+                option C copies the passage — neither answers the question that was asked.</p>
+            </div>
+            <div class="row" style="margin-top:16px">
+              <a class="btn btn-secondary btn-sm" href="#">Use a key for a hint</a>
+              <span class="small">3 keys available today</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card pad outline">
+          <div class="between">
+            <h3 style="font-size:16px">Topic outline</h3><span class="small">62%</span>
+          </div>
+          <ol>
+            <li><a href="#"><svg class="icon" viewBox="0 0 24 24" style="color:var(--success-600)"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Skimming for gist</a></li>
+            <li><a href="#"><svg class="icon" viewBox="0 0 24 24" style="color:var(--success-600)"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Locating details</a></li>
+            <li><a href="#" class="current"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/></svg>Comprehension strategies</a></li>
+            <li><a href="#"><svg class="icon" viewBox="0 0 24 24" style="color:var(--ink-300)"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Inference questions</a></li>
+            <li><a href="#"><svg class="icon" viewBox="0 0 24 24" style="color:var(--ink-300)"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Summary writing</a></li>
+          </ol>
+          <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--line)">
+            <p class="small">Assessment unlocks after both lessons are read.</p>
+            <a class="btn btn-secondary btn-sm" href="#" style="margin-top:10px; width:100%">Assessment · 10 min</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STUDENT ================= -->
+  <section class="screen" id="student">
+    <div class="wrap">
+      <div class="between">
+        <div>
+          <h1>My learning</h1>
+          <p class="muted" style="margin-top:4px">O/L package active until 14 March 2027</p>
+        </div>
+        <a class="btn btn-secondary" href="#">Manage access</a>
+      </div>
+
+      <div class="grid g4" style="margin-top:24px">
+        <div class="card stat">
+          <div class="row" style="color:var(--accent-600)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/></svg>
+            <span class="label">Daily streak</span>
+          </div>
+          <div class="value">5 days</div>
+          <div class="week">
+            <span class="done"><i></i>M</span><span class="done"><i></i>T</span><span class="done"><i></i>W</span>
+            <span class="done"><i></i>T</span><span class="done"><i></i>F</span><span><i></i>S</span><span><i></i>S</span>
+          </div>
+        </div>
+        <div class="card stat">
+          <div class="row" style="color:var(--brand-700)">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><path d="m14 14 6 6"/></svg>
+            <span class="label">Learning keys</span>
+          </div>
+          <div class="value">3</div>
+          <p class="small">available today · resets at midnight</p>
+        </div>
+        <div class="card stat">
+          <div class="row" style="color:var(--accent-600)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3M10 17h4M12 13v4M9 21h6"/></svg>
+            <span class="label">This week</span>
+          </div>
+          <div class="value">#12</div>
+          <p class="small">of 84 learners · 6 assessments passed</p>
+        </div>
+        <div class="card stat">
+          <div class="row" style="color:var(--brand-700)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            <span class="label">Average score</span>
+          </div>
+          <div class="value">68%</div>
+          <p class="small" style="color:var(--success-600); font-weight:600">+9 since last month</p>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); margin-top:24px">
+        <div class="card pad">
+          <h3>Recommended next</h3>
+          <p class="small" style="margin-top:6px">Based on your last three assessments — weakest topic first.</p>
+          <div class="stack" style="margin-top:16px">
+            <div class="card pad" style="box-shadow:none">
+              <div class="between">
+                <div>
+                  <b>Food preservation</b>
+                  <p class="small">Food Science · accuracy 41% · 2 attempts</p>
+                </div>
+                <a class="btn btn-primary btn-sm" href="#">Revise topic</a>
+              </div>
+            </div>
+            <div class="card pad" style="box-shadow:none">
+              <div class="between">
+                <div>
+                  <b>Comprehension strategies</b>
+                  <p class="small">English Language · 1 lesson left to read</p>
+                </div>
+                <a class="btn btn-secondary btn-sm" href="#">Continue</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card pad">
+          <h3>Progress by subject</h3>
+          <table style="margin-top:12px">
+            <thead><tr><th>Subject</th><th>Topics</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>English Language</td><td>4 / 12</td><td><span class="pill pill-warn">In progress</span></td></tr>
+              <tr><td>Food Science</td><td>2 / 9</td><td><span class="pill pill-warn">In progress</span></td></tr>
+              <tr><td>Technical Drawing</td><td>8 / 8</td><td><span class="pill pill-ok">Completed</span></td></tr>
+              <tr><td>Logic</td><td>0 / 7</td><td><span class="pill pill-lock">Not started</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card pad" style="margin-top:24px">
+        <div class="between">
+          <h3>Recent assessments</h3>
+          <a href="#" style="font-size:14px; font-weight:600">All results</a>
+        </div>
+        <table style="margin-top:12px">
+          <thead><tr><th>Topic</th><th>Score</th><th>Result</th><th>Date</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Comprehension strategies</td><td>80%</td><td><span class="pill pill-ok">Passed</span></td><td>13 Dec</td><td><a href="#">Review answers</a></td></tr>
+            <tr><td>Food preservation</td><td>41%</td><td><span class="pill pill-lock">Not passed</span></td><td>12 Dec</td><td><a href="#">Review answers</a></td></tr>
+            <tr><td>Locating details</td><td>72%</td><td><span class="pill pill-ok">Passed</span></td><td>11 Dec</td><td><a href="#">Review answers</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ADMIN ================= -->
+  <section class="screen" id="admin">
+    <div class="wrap">
+      <div class="dash">
+        <aside class="side">
+          <a href="#" aria-current="page"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Overview</a>
+          <a href="#"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Students</a>
+          <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M12 7v14M3 5h6a3 3 0 0 1 3 3v13M21 5h-6a3 3 0 0 0-3 3v13"/></svg>Academic structure</a>
+          <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6"/></svg>Assessments</a>
+          <a href="#"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20"/></svg>Packages &amp; access</a>
+          <a href="#"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Payments</a>
+          <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/></svg>Activity log</a>
+        </aside>
+
+        <div>
+          <div class="between">
+            <div>
+              <h1 style="font-size:26px">Administrator overview</h1>
+              <p class="muted" style="margin-top:4px">Week of 8–14 December 2026 · Africa/Douala</p>
+            </div>
+            <a class="btn btn-primary" href="#">Publish content</a>
+          </div>
+
+          <div class="grid g4" style="margin-top:20px">
+            <div class="card stat"><span class="label">Active students</span><div class="value">412</div><span class="delta">+38 this week</span></div>
+            <div class="card stat"><span class="label">Assessments</span><div class="value">1,846</div><span class="delta">+12% vs last week</span></div>
+            <div class="card stat"><span class="label">Confirmed payments</span><div class="value">96</div><span class="delta">384,000 XAF</span></div>
+            <div class="card stat"><span class="label">Pending review</span><div class="value" style="color:var(--warn-600)">7</div><span class="small">payments awaiting confirmation</span></div>
+          </div>
+
+          <div class="grid g2" style="margin-top:20px">
+            <div class="card pad">
+              <div class="between"><h3 style="font-size:16px">Assessment submissions</h3><span class="small">last 7 days</span></div>
+              <div class="bars">
+                <div><span style="height:52%"></span><b>Mon</b></div>
+                <div><span style="height:64%"></span><b>Tue</b></div>
+                <div><span style="height:48%"></span><b>Wed</b></div>
+                <div><span style="height:78%"></span><b>Thu</b></div>
+                <div><span style="height:92%"></span><b>Fri</b></div>
+                <div><span style="height:70%"></span><b>Sat</b></div>
+                <div><span style="height:58%"></span><b>Sun</b></div>
+              </div>
+              <div style="height:28px"></div>
+            </div>
+            <div class="card pad">
+              <h3 style="font-size:16px">Students needing support</h3>
+              <table style="margin-top:8px">
+                <thead><tr><th>Learner</th><th>Signal</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Learner A14</td><td>No submission in 9 days</td><td><span class="pill pill-lock">At risk</span></td></tr>
+                  <tr><td>Learner B07</td><td>Average down 18 points</td><td><span class="pill pill-warn">Slipping</span></td></tr>
+                  <tr><td>Learner C22</td><td>Topic 3 retried 4×</td><td><span class="pill pill-warn">Slipping</span></td></tr>
+                  <tr><td>Learner D05</td><td>On plan, 74% average</td><td><span class="pill pill-ok">On track</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card pad" style="margin-top:20px">
+            <div class="between">
+              <h3 style="font-size:16px">Payments awaiting confirmation</h3>
+              <a href="#" style="font-size:14px; font-weight:600">Open payments</a>
+            </div>
+            <table style="margin-top:12px">
+              <thead><tr><th>Reference</th><th>Package</th><th>Amount</th><th>Submitted</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>MM-8842</td><td>O/L</td><td>3,000 XAF</td><td>13 Dec</td><td><button class="btn btn-secondary btn-sm">Review</button></td></tr>
+                <tr><td>MM-8839</td><td>A/L</td><td>5,000 XAF</td><td>13 Dec</td><td><button class="btn btn-secondary btn-sm">Review</button></td></tr>
+                <tr><td>MM-8831</td><td>O/L</td><td>3,000 XAF</td><td>12 Dec</td><td><button class="btn btn-secondary btn-sm">Review</button></td></tr>
+              </tbody>
+            </table>
+            <div class="note" style="margin-top:16px">
+              Payments are confirmed manually against the Mobile Money statement. Automatic collection is
+              not enabled yet — the student-facing screen says so.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app">
+  <div class="wrap">
+    <div>
+      <b style="color:var(--brand-900)">GCE Success Hub</b> · Mr Collins 💯🙏
+      <p class="small" style="margin-top:4px">Support channels are configurable placeholders until official details are supplied.</p>
+    </div>
+    <div class="row" style="gap:16px">
+      <a href="#">Facebook</a><a href="#">Instagram</a><a href="#">Telegram</a>
+      <a href="#">TikTok</a><a href="#">YouTube</a><a href="#">WhatsApp</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  var buttons = document.querySelectorAll('.screens button');
+  var screens = document.querySelectorAll('section.screen');
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      screens.forEach(function (s) { s.classList.toggle('active', s.id === btn.dataset.screen); });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  });
+</script>
+</body>
+</html>
